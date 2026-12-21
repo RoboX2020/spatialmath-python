@@ -515,10 +515,12 @@ try:
         :param linewidth: box outline line thickness (alias: ``lw``)
         :type linewidth: float, optional
 
-        Additionally, the line style and color can be conveniently set using the pyplot
-        convention where the first argument is a ``fmt`` string, for example ``"r--"``
-        for dashed red. The allowable color letters are ``"rgbcmyk"`` and the line style
-        characters are ``"-", "--", "-.", ":"``.
+        Additionally, the line style and color of an unfilled box can be conveniently
+        set using the pyplot convention where the first argument is a ``fmt`` string,
+        for example ``"r--"`` for dashed red, ``"C1:"`` or ``"red"``.  The string is
+        read by :func:`parse_fmt`, and the line style characters are ``"-", "--",
+        "-.", ":"``.  A box has no markers, so a string with a marker, such as
+        ``"r."``, raises ``ValueError``.
 
         The box can be specified in many ways.  Two corners:
 
@@ -632,17 +634,11 @@ try:
         if filled:
             r = plt.Rectangle(lb, w, h, fill=True, clip_on=True, **kwargs)
         else:
-            ec = None
-            ls = ""
-            if fmt is not None:
-                colors = "rgbcmywk"
-                for f in fmt:
-                    if f in colors:
-                        ec = f
-                    else:
-                        ls += f
-            if ls == "":
-                ls = None
+            opts = parse_fmt(fmt)
+            if "marker" in opts:
+                raise ValueError(f"a box has no marker, but the format is {fmt!r}")
+            ec = opts.get("color")
+            ls = opts.get("linestyle")
 
             if "color" in kwargs:
                 ec = kwargs.pop("color")

@@ -136,6 +136,41 @@ class TestGraphics(unittest.TestCase):
         plot_box(lbwh=(1, 2, 3, 4))
         plot_box(centre=(1, 2), wh=(2, 3))
 
+    def test_plot_box_fmt(self):
+        from matplotlib.colors import to_rgba
+
+        # the format string sets the edge color and line style, as plot() reads it
+        for fmt, color, linestyle in [
+            ("r--", "r", "--"),
+            ("b:", "b", ":"),
+            ("-.k", "k", "-."),
+            ("C1", "C1", "solid"),  # no line style given, the default
+            ("C2--", "C2", "--"),
+            ("red", "red", "solid"),
+            ("#ff8000", "#ff8000", "solid"),
+        ]:
+            r = plot_box(fmt, centre=(1, 2), wh=1)
+            self.assertEqual(r.get_edgecolor(), to_rgba(color), fmt)
+            self.assertEqual(r.get_linestyle(), linestyle, fmt)
+            self.assertFalse(r.get_fill(), fmt)
+
+        r = plot_box("--", centre=(1, 2), wh=1)
+        self.assertEqual(r.get_linestyle(), "--")
+
+        # keyword arguments override the format string
+        r = plot_box("r--", centre=(1, 2), wh=1, color="g", linestyle=":")
+        self.assertEqual(r.get_edgecolor(), to_rgba("g"))
+        self.assertEqual(r.get_linestyle(), ":")
+        r = plot_box("r--", centre=(1, 2), wh=1, edgecolor="b", ls="-.")
+        self.assertEqual(r.get_edgecolor(), to_rgba("b"))
+        self.assertEqual(r.get_linestyle(), "-.")
+
+        # a box has no markers, and a bad string is refused
+        with self.assertRaisesRegex(ValueError, "no marker"):
+            plot_box("r.", centre=(1, 2), wh=1)
+        with self.assertRaises(ValueError):
+            plot_box("rb", centre=(1, 2), wh=1)
+
     @pytest.mark.skipif(
         sys.platform.startswith("darwin") and sys.version_info < (3, 11),
         reason="tkinter bug with mac",
